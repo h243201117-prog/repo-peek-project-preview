@@ -86,12 +86,14 @@ async function askWorker(question: string, references: CorpusEntry[]): Promise<s
 }
 
 // Lovable AI answers via the published site (the offline APK has no server).
-const PUBLISHED_ANSWER_URL = "https://repo-preview-lounge.lovable.app/api/public/illuminated-book";
+// Tried in order, so answers survive if one site goes away.
+export const PUBLISHED_ANSWER_URLS = [
+  "https://repo-peek-project-preview.lovable.app/api/public/illuminated-book",
+  "https://repo-preview-lounge.lovable.app/api/public/illuminated-book",
+];
 
-async function askLovable(question: string, language: AppLanguage): Promise<string | null> {
+async function askLovableAt(url: string, question: string, language: AppLanguage): Promise<string | null> {
   try {
-    const isNative = typeof window !== "undefined" && /^(capacitor:|https?:\/\/localhost)/.test(window.location.origin);
-    const url = isNative ? PUBLISHED_ANSWER_URL : "/api/public/illuminated-book";
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 60000);
     const res = await fetch(url, {
@@ -107,6 +109,15 @@ async function askLovable(question: string, language: AppLanguage): Promise<stri
   } catch {
     return null;
   }
+}
+
+async function askLovable(question: string, language: AppLanguage): Promise<string | null> {
+  const isNative = typeof window !== "undefined" && /^(capacitor:|https?:\/\/localhost)/.test(window.location.origin);
+  for (const url of isNative ? PUBLISHED_ANSWER_URLS : ["/api/public/illuminated-book"]) {
+    const answer = await askLovableAt(url, question, language);
+    if (answer) return answer;
+  }
+  return null;
 }
 
 async function loadIndex(): Promise<IndexedEntry[]> {
