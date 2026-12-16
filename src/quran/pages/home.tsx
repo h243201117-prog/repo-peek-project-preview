@@ -1,5 +1,4 @@
 import { Link } from "@/quran/wouter-shim";
-import illuminatedBookAsset from "@/assets/home-buttons/illuminated-book-button.jpg.asset.json";
 import minshawiHeaderUrl from "@/assets/minshawi-header-clear.webp";
 import { useLanguage } from "@/quran/components/language-provider";
 import { WelcomeGuide } from "@/quran/components/welcome-guide";
@@ -120,7 +119,7 @@ export default function Home() {
                 data-testid="link-illuminated-book"
                 aria-label={t("الكتاب المضيئ")}
               >
-                {language === "ar" ? <img src={illuminatedBookAsset.url} alt="الكتاب المضيئ — اسأل واعرف وتعلم" draggable={false} /> : <span className="flex items-center gap-4 rounded-lg border border-border bg-card p-5"><Sparkles className="size-6 shrink-0 text-accent"/><span className="font-semibold text-primary">Illuminated Book</span></span>}
+                {language === "ar" ? <img src={buttonAsset("illuminated-book-new")} alt="الكتاب المضيئ — اسأل واعرف وتعلم" draggable={false} /> : <span className="flex items-center gap-4 rounded-lg border border-border bg-card p-5"><Sparkles className="size-6 shrink-0 text-accent"/><span className="font-semibold text-primary">Illuminated Book</span></span>}
               </Link>
           {homeButtons.map((button, index) => {
             const Icon = icons[index] ?? BookOpen;
