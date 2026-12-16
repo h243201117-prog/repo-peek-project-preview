@@ -12,7 +12,7 @@ import videoAsset from "@/assets/video/illuminated-book-v2.mp4.asset.json";
 import { questionLanguage } from "@/quran/lib/language";
 import { localizeReference } from "@/quran/lib/localized-content";
 
-type Answer = { answer: string; references: { id: string; label: string; text: string }[] };
+type Answer = { answer: string; references: { id: string; label: string; text: string }[]; offline?: boolean };
 
 export default function IlluminatedBook() {
   const { t: tr, dir: uiDir, language, locale } = useLanguage();
@@ -90,6 +90,7 @@ export default function IlluminatedBook() {
           <p className="mb-2 text-sm text-muted-foreground">{tr("سؤالك")}</p>
           <h2 dir="auto" className="mb-8 break-words text-xl font-semibold leading-9">{submitted}</h2>
           {!answer ? <p role="status" className="flex items-center gap-2 py-10 text-base font-semibold text-primary"><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />{tr("جاري إعداد الإجابة…")}</p> : <>
+          {answer.offline && <p role="note" data-testid="illuminated-offline-note" dir={uiDir} className="mb-6 rounded-lg border border-border bg-muted px-4 py-3 text-sm leading-7 text-muted-foreground">{tr("ملاحظة: قد يحدث أحيانًا عطل مؤقت في الإجابة الذكية أو ينقطع الاتصال، فتظهر لك أقرب النصوص الموثقة المحفوظة في التطبيق بدلًا منها. حاول مرة أخرى بعد قليل.")}</p>}
           <article dir={uiDir} lang={language} aria-label={tr("الإجابة")} className="prose prose-lg max-w-none break-words text-foreground prose-headings:text-primary prose-p:leading-9 prose-a:text-primary"><ReactMarkdown>{answer.answer}</ReactMarkdown></article>
           <section className="mt-10 border-t pt-6" aria-label={tr("المراجع")}>
             <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-primary"><BookOpen className="size-5" />{tr("المراجع والنصوص")}</h2>

@@ -3,7 +3,7 @@ import { localizeReference } from "./localized-content";
 export type CorpusEntry = { id: string; label: string; text: string };
 
 export type IlluminatedAnswer =
-  | { ok: true; answer: string; references: CorpusEntry[] }
+  | { ok: true; answer: string; references: CorpusEntry[]; offline?: boolean }
   | { ok: false; error: string };
 
 const STOP_WORDS = new Set([
@@ -152,7 +152,7 @@ export async function askIlluminated(question: string, language: AppLanguage = q
     const localized = await Promise.all(matches.map(m => localizeReference(m, language)));
     const sections = localized.map((m) => `### ${m.label}\n${m.text.trim()}`);
     const answer = `${language === "en" ? "Here are the closest reference texts from the Quran and tafsir:" : "إليك أقرب النصوص الموثقة من القرآن الكريم والتفسير الميسر لسؤالك:"}\n\n${sections.join("\n\n---\n\n")}`;
-    return { ok: true, answer, references: matches };
+    return { ok: true, answer, references: matches, offline: true };
   } catch {
     return { ok: false, error: "تعذر البحث في النصوص الموثقة داخل التطبيق. حاول مرة أخرى." };
   }
