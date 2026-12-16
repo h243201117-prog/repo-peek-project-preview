@@ -11,6 +11,35 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
   return lines;
 }
 
+export const SHARE_BRAND_NAME = "تقوى القلوب";
+export const SHARE_BRAND_FEATURES = "قرآن مرتل ومكتوب · تفسير · أحاديث · أذكار · مواقيت الصلاة";
+
+function loadLogo(): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = `${import.meta.env.BASE_URL}favicon.png`;
+  });
+}
+
+/** Small app signature in the bottom corner: logo, name and main features, kept out of the text's way. */
+async function drawBrand(ctx: CanvasRenderingContext2D, W: number, H: number) {
+  const size = 64, right = W - 96, top = H - 96 - size;
+  const logo = await loadLogo();
+  let textRight = right;
+  if (logo) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(right - size / 2, top + size / 2, size / 2, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(logo, right - size, top, size, size);
+    ctx.restore();
+    textRight = right - size - 14;
+  }
+  ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.direction = "rtl";
+  ctx.fillStyle = "#1c4b31"; ctx.font = "bold 28px Amiri, serif"; ctx.fillText(SHARE_BRAND_NAME, textRight, top + 18);
+  ctx.fillStyle = "#8a7a5c"; ctx.font = "20px Amiri, serif"; ctx.fillText(SHARE_BRAND_FEATURES, textRight, top + 50);
+}
+
 /** Draws the text on a decorated card with its source and returns a PNG. */
 export async function renderShareCard(text: string, source: string): Promise<Blob> {
   const W = 1080, pad = 110;
@@ -35,8 +64,8 @@ export async function renderShareCard(text: string, source: string): Promise<Blo
   ctx.fillStyle = "#1f2a22"; ctx.font = `${size}px Amiri, serif`;
   const top = (H - lines.length * lineH) / 2 + lineH / 2 - 20;
   lines.forEach((l, i) => ctx.fillText(l, W / 2, top + i * lineH));
-  ctx.fillStyle = "#1c4b31"; ctx.font = "bold 40px Amiri, serif"; ctx.fillText(source, W / 2, H - 170);
-  ctx.fillStyle = "#8a7a5c"; ctx.font = "30px Amiri, serif"; ctx.fillText("تقوى القلوب", W / 2, H - 112);
+  ctx.fillStyle = "#1c4b31"; ctx.font = "bold 40px Amiri, serif"; ctx.fillText(source, W / 2, H - 235);
+  await drawBrand(ctx, W, H);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("png"))), "image/png"));
 }
 
