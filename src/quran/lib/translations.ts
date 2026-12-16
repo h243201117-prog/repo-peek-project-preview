@@ -1,6 +1,7 @@
 import { CONTENT_ENGLISH } from "./content-translations";
 export const ENGLISH: Record<string, string> = {
   ...CONTENT_ENGLISH,
+  "إغلاق": "Close", "تعذّر تحميل التفسير. تأكد من اتصالك بالإنترنت.": "Unable to load the tafsir. Check your internet connection.", "يعمل بدون إنترنت": "Works offline", "يعمل بالإنترنت — يمكن تحميله ليعمل بدونه": "Needs internet — can be downloaded for offline use",
   "الرئيسية": "Home", "الإشعارات": "Notifications", "البحث": "Search", "الإعدادات": "Settings", "التنقل السفلي": "Navigation",
   "الصفحة الرئيسية": "Home", "أقسام التطبيق": "App sections", "العودة": "Back", "العودة للرئيسية": "Back to home", "رجوع": "Back", "العودة للأذكار": "Back to adhkar",
   "القرآن الكريم مرتل بدون نت": "Quran recitations · Offline", "القرآن الكريم مجود": "Quran · Mujawwad recitations", "القرآن الكريم مكتوب": "Read the Arabic Quran",

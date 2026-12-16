@@ -6,7 +6,7 @@ import { Search as SearchIcon, BookOpen, Headphones, Loader2, ArrowRight } from 
 import { Button } from "@/components/ui/button";
 import { useSurahList } from "@/quran/hooks/useSurahList";
 import { filterSurahs, filterAyahs, loadAyahCorpus, highlightRanges, matchesQuery, type AyahMatch } from "@/quran/lib/quran-search";
-import { readHadithList, HADITH_OFFLINE_LIMIT } from "@/quran/lib/hadith-list";
+import { readHadithList, HADITH_OFFLINE_LIMIT, hadithBookUrl } from "@/quran/lib/hadith-list";
 import { BOOKS, loadHadithBook } from "@/quran/pages/hadith";
 import { adhkarData } from "@/quran/pages/adhkar-category";
 import { categories as duaCategories, standaloneDuas } from "@/quran/pages/duas";
@@ -19,7 +19,7 @@ let hadithCorpus: Promise<TextHit[]> | null = null;
 function loadHadithCorpus(): Promise<TextHit[]> {
   hadithCorpus ??= Promise.all(BOOKS.map(async (book) => {
     try {
-      const data = await loadHadithBook(`/data/hadith/${book.apiKey}.json`);
+      const data = await loadHadithBook(hadithBookUrl(book.apiKey, "ar"), true);
       return readHadithList(data).slice(0, HADITH_OFFLINE_LIMIT).map((h): TextHit => ({
         key: `hadith:${book.id}:${h.hadithnumber}`, section: "hadith", title: `${book.name} — ${h.hadithnumber}`, text: h.text, book: book.id, number: h.hadithnumber,
       }));

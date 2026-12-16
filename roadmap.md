@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Smaller app: tafsir (Arabic Al-Muyassar, English Ibn Kathir) read online; "عرض التفسير" in the ayah menu of the written Quran and "Show tafsir" (brief Al-Mukhtasar) in the English Quran; Abu Dawud and Tirmidhi read online with download for offline, Nawawi/Bukhari/Muslim stay in the app.
+- [ ] Recitations: not recompressed — files are already 16 kbps mono, lower would audibly hurt clarity; waits on the user's decision.
+
 - [x] Resume listening/reading, sleep timer, speed, repeat count/segment, memorization page (6th home button), unified search with highlight, notes, share as image, local stats, prayer widget.
 - [ ] Check the home-screen widget, image sharing and lock-screen controls on a real Android phone — needs the rebuilt app.
 

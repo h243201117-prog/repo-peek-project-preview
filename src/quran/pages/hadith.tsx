@@ -7,6 +7,9 @@ import { Skeleton } from "@/quran/components/ui/skeleton";
 import { Capacitor } from "@capacitor/core";
 import {
   HADITH_OFFLINE_LIMIT,
+  hadithBookUrl,
+  isBundledHadithBook,
+  isOnlineHadithUrl,
   readHadithList,
   type HadithEntry,
 } from "@/quran/lib/hadith-list";
@@ -15,25 +18,41 @@ const HADITH_CACHE = "quran-hadith-v1";
 /** Inside the Android app the hadith books ship with the app, so they are read straight from it. */
 const booksAreBundled = () => Capacitor.isNativePlatform();
 
-async function openHadithCache(): Promise<Cache | null> {
-  if (booksAreBundled() || typeof window === "undefined" || !("caches" in window)) return null;
+async function openHadithCache(url: string): Promise<Cache | null> {
+  if ((booksAreBundled() && !isOnlineHadithUrl(url)) || typeof window === "undefined" || !("caches" in window)) return null;
   try { return await window.caches.open(HADITH_CACHE); } catch { return null; }
 }
 
 /** Loads one hadith book. Saving a copy for offline use is best-effort and never blocks reading. */
-export async function loadHadithBook(url: string): Promise<any> {
-  const cache = await openHadithCache();
+export async function isHadithBookSaved(url: string): Promise<boolean> {
+  if (booksAreBundled() && !isOnlineHadithUrl(url)) return true;
+  const cache = await openHadithCache(url);
+  try { return !!(await cache?.match(url)); } catch { return false; }
+}
+
+/** `savedOnly` never uses the internet for an online book: it reads the saved copy or fails. */
+export async function loadHadithBook(url: string, savedOnly = false): Promise<any> {
+  const cache = await openHadithCache(url);
   if (cache) {
     try {
       const hit = await cache.match(url);
       if (hit) return await hit.json();
     } catch { /* fall back to a fresh read */ }
   }
+  if (savedOnly && isOnlineHadithUrl(url)) throw new Error("hadith book not saved");
   let response: Response | null = null;
   for (let attempt = 0; attempt < 2 && !response?.ok; attempt++) {
     try { response = await fetch(url); } catch { response = null; }
   }
   if (!response?.ok) throw new Error("hadith book unavailable");
+  if (isOnlineHadithUrl(url)) {
+    // Keep only what the reader shows, so the saved copy stays small.
+    const shown = { hadiths: readHadithList(await response.json()).slice(0, HADITH_OFFLINE_LIMIT) };
+    if (cache) {
+      try { await cache.put(url, new Response(JSON.stringify(shown), { headers: { "content-type": "application/json" } })); } catch { /* storage full or unavailable */ }
+    }
+    return shown;
+  }
   if (cache) {
     try { await cache.put(url, response.clone()); } catch { /* storage full or unavailable */ }
   }
@@ -126,6 +145,7 @@ export default function Hadith() {
             <div className="flex-1 min-w-0">
               <p className="font-serif text-xl text-foreground">{tr(book.name)}</p>
               <p className="font-sans text-xs text-muted-foreground mt-0.5 leading-relaxed">{tr(book.description)}</p>
+              <p className="font-sans text-[11px] font-bold text-primary mt-1">{tr(isBundledHadithBook(book.apiKey) ? "يعمل بدون إنترنت" : "يعمل بالإنترنت — يمكن تحميله ليعمل بدونه")}</p>
             </div>
             <div className="flex-shrink-0 flex flex-col items-center gap-1">
               <span className="font-sans text-xs font-semibold text-primary bg-primary/10 px-2 py-1 rounded-full">
@@ -161,7 +181,7 @@ export function HadithFavorites() {
       try {
         const neededBooks = BOOKS.filter((book) => keys.some((key) => key.startsWith(`${book.id}:`)));
         const results = await Promise.all(neededBooks.map(async (book) => {
-          const data = await loadHadithBook(`/data/hadith/${language === "en" ? book.apiKey.replace("ara-", "eng-") : book.apiKey}.json`);
+          const data = await loadHadithBook(hadithBookUrl(book.apiKey, language));
           return readHadithList(data).map((hadith) => ({ ...hadith, book }));
         }));
         if (active) {
@@ -259,27 +279,24 @@ export function HadithReader() {
   const [favoriteHadiths, setFavoriteHadiths] = useState<Record<string, boolean>>(() => {
     try { return JSON.parse(localStorage.getItem("hadith-favorites") || "{}"); } catch { return {}; }
   });
-  const hadithUrl = `/data/hadith/${language === "en" ? book.apiKey.replace("ara-", "eng-") : book.apiKey}.json`;
+  const hadithUrl = hadithBookUrl(book.apiKey, language);
 
   useEffect(() => {
     setLoading(true); setError(false); setHadiths([]); setExpanded(null);
-    setSavedOffline(booksAreBundled());
+    setSavedOffline(false);
     loadHadithBook(hadithUrl)
-      .then((data) => {
+      .then(async (data) => {
         setHadiths(readHadithList(data).slice(0, HADITH_OFFLINE_LIMIT));
         setLoading(false);
+        setSavedOffline(await isHadithBookSaved(hadithUrl));
       })
       .catch(() => { setError(true); setLoading(false); });
   }, [bookId, hadithUrl]);
 
   async function saveHadithsOffline() {
-    if (booksAreBundled()) { setSavedOffline(true); return; }
     try {
-      const cache = await window.caches.open(HADITH_CACHE);
-      const response = await fetch(hadithUrl, { cache: "no-store" });
-      if (!response.ok) throw new Error();
-      await cache.put(hadithUrl, response.clone());
-      setSavedOffline(true);
+      await loadHadithBook(hadithUrl);
+      setSavedOffline(await isHadithBookSaved(hadithUrl));
     } catch {
       setSavedOffline(false);
     }
@@ -337,7 +354,7 @@ export function HadithReader() {
         </div>
       </div>
       {error && (
-        <div className="mx-2 p-4 bg-red-50 text-red-600 rounded-xl text-center font-sans text-sm">
+        <div className="mx-2 p-4 bg-red-50 text-red-600 rounded-xl text-center font-sans text-sm" data-testid="hadith-error">
           {tr("تعذّر تحميل الأحاديث. يرجى المحاولة لاحقاً.")}</div>
       )}
       {loading && (

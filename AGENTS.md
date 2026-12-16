@@ -40,7 +40,7 @@ use the editor.
 - Illuminated Book answers go through `/api/public/illuminated-book` (CORS limited to the Capacitor local origins); the Android app calls the stable published URL because the offline APK has no server, so the site must be republished after answer-service changes.
 - Bundled murattal MP3s are VBR, so each file (and each split surah, before splitting) must carry a Xing header with TOC; without it players misreport total length and elapsed time.
 
-- Hadith books ship inside the APK, so on native they are read straight from the bundled files (no Cache API); on web, caching is best-effort and must never block reading.
+- Nawawi, Bukhari and Muslim ship inside the APK and are read straight from it on native (no Cache API); other hadith books and all tafsir are fetched from jsDelivr (`hadith-list.ts`, `tafsir-online.ts`) to keep the download small, online books being saved trimmed in the Cache API. Caching is best-effort and must never block reading.
 - Player auto-advance tags each audio source with its surah number so a stale source from the previous surah is never loaded or played.
 - The murattal player maps every MP3 frame of the loaded recitation and seeks by playing a blob slice from the exact frame (clock = slice start + element time), because the browser's 100-entry VBR seek table lands up to ~20 s off on long surahs.
 - Both recitation players use the shared media-clock hook and source identity; derive time from the audio element and seekable ranges, never estimated timers, to prevent drift and stale durations; the hook pins the total once known, because VBR seeks make the browser stretch it near the end.

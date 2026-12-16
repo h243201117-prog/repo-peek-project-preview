@@ -1,3 +1,17 @@
+/** Books shipped inside the app. The others are read online and can be saved for reading without internet. */
+export const BUNDLED_HADITH_BOOKS = ["nawawi", "bukhari", "muslim"];
+const ONLINE_HADITH_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions";
+
+export const isBundledHadithBook = (arabicEdition: string) =>
+  BUNDLED_HADITH_BOOKS.includes(arabicEdition.replace(/^(ara|eng)-/, ""));
+
+/** Address of one book in the chosen language: inside the app when bundled, on the internet otherwise. */
+export function hadithBookUrl(arabicEdition: string, language: "ar" | "en"): string {
+  const edition = language === "en" ? arabicEdition.replace(/^ara-/, "eng-") : arabicEdition;
+  return isBundledHadithBook(arabicEdition) ? `/data/hadith/${edition}.json` : `${ONLINE_HADITH_BASE}/${edition}.json`;
+}
+export const isOnlineHadithUrl = (url: string) => !url.startsWith("/");
+
 export interface HadithEntry {
   hadithnumber: number;
   text: string;

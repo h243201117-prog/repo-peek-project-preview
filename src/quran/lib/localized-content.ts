@@ -1,6 +1,7 @@
 import { ENGLISH } from "./translations";
 import { loadEnglishSurah, englishSurahs } from "./english-quran";
 import type { AppLanguage } from "./language";
+import { loadTafsirSurah, TAFSIR_EDITION } from "./tafsir-online";
 
 export function localizeText(text: string, language: AppLanguage, ...values: (string | number)[]) {
   const translated = language === "en" ? ENGLISH[text.trim()] ?? text : text;
@@ -14,11 +15,7 @@ export const hadithEdition = (arabicEdition: string, language: AppLanguage) =>
   language === "en" ? arabicEdition.replace(/^ara-/, "eng-") : arabicEdition;
 
 export type EnglishTafsirAyah = { ayah: number; surah: number; text: string };
-export async function loadEnglishTafsir(number: number): Promise<EnglishTafsirAyah[]> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/tafsir/en-ibn-kathir/${number}.json`);
-  if (!response.ok) throw new Error("English tafsir unavailable");
-  return response.json();
-}
+export const loadEnglishTafsir = (number: number): Promise<EnglishTafsirAyah[]> => loadTafsirSurah(TAFSIR_EDITION.en, number);
 
 /** Reference IDs remain unchanged; only the displayed edition changes. */
 export async function localizeReference<T extends { id: string; label: string; text: string }>(reference: T, language: AppLanguage): Promise<T> {

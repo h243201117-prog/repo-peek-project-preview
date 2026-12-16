@@ -3,7 +3,9 @@ import { bumpStats, getReading, saveReading } from "@/quran/lib/personal-store";
 import { useLanguage } from "@/quran/components/language-provider";
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useSearch } from "@/quran/wouter-shim";
-import { ChevronRight, Play, Pause, Square, SkipForward, Languages, Repeat, ListMusic, Volume2, Minus, Plus } from "lucide-react";
+import { TafsirSheet } from "@/quran/components/tafsir-sheet";
+import { TAFSIR_EDITION } from "@/quran/lib/tafsir-online";
+import { BookOpenText, ChevronRight, Play, Pause, Square, SkipForward, Languages, Repeat, ListMusic, Volume2, Minus, Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { englishSurahOptions } from "@/quran/lib/english-quran";
 import { Skeleton } from "@/quran/components/ui/skeleton";
@@ -271,6 +273,7 @@ export default function QuranWrittenReader() {
   const [audioError, setAudioError] = useState(false);
   const modeRef = useRef<PlayMode>("surah");
   const [menuAyah, setMenuAyah] = useState<number | null>(null);
+  const [tafsirAyah, setTafsirAyah] = useState<number | null>(null);
   const [, navigate] = useLocation();
 
   const curRef = useRef<number | null>(null);
@@ -407,6 +410,10 @@ export default function QuranWrittenReader() {
               <NoteButton noteKey={`ayah:${number}:${menuAyah}`} title={`${surah ? surah.name : ""} ${menuAyah}`} className="border border-border" />
               <ShareImageButton text={surah?.ayahs.find((x) => x.numberInSurah === menuAyah)?.text ?? ""} source={`${surah ? surah.name : ""} — ${tr("الآية")} ${menuAyah}`} className="border border-border" />
             </div>
+            <button onClick={() => { setTafsirAyah(menuAyah); setMenuAyah(null); }}
+              className="w-full flex items-center gap-3 rounded-xl bg-primary/5 hover:bg-primary/10 px-4 py-3 font-sans text-foreground">
+              <BookOpenText className="w-5 h-5 text-primary" />{tr("عرض التفسير")}
+            </button>
             {([
               ["ayah", Play, "الاستماع للآية"],
               ["surah", ListMusic, "الاستماع للسورة من هذه الآية"],
@@ -419,6 +426,9 @@ export default function QuranWrittenReader() {
             ))}
           </div>
         </div>
+      )}
+      {tafsirAyah != null && (
+        <TafsirSheet surah={number} ayah={tafsirAyah} edition={language === "en" ? TAFSIR_EDITION.enBrief : TAFSIR_EDITION.ar} onClose={() => setTafsirAyah(null)} />
       )}
       {/* Loading */}
       {loading && (

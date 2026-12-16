@@ -4,7 +4,7 @@ import { Link, useLocation } from "@/quran/wouter-shim";
 import { ChevronRight } from "lucide-react";
 import { useSurahList } from "@/quran/hooks/useSurahList";
 import { Skeleton } from "@/quran/components/ui/skeleton";
-import { loadEnglishTafsir } from "@/quran/lib/localized-content";
+import { loadTafsirSurah, pickTafsir, TAFSIR_EDITION } from "@/quran/lib/tafsir-online";
 
 /* ── Surah list page ───────────────────────────────────────────────── */
 export default function Tafsir() {
@@ -84,16 +84,16 @@ export function TafsirReader() {
     setLoading(true); setError(false); setAyahs([]); setExpanded(new Set());
     Promise.all([
       fetch(`/data/quran/quran-uthmani/${number}.json`).then((r) => r.json()),
-      language === "en" ? loadEnglishTafsir(number).then(ayahs => ({ data: { ayahs: ayahs.map(a => ({ text: a.text })) } })) : fetch(`/data/quran/ar.muyassar/${number}.json`).then((r) => r.json()),
+      loadTafsirSurah(language === "en" ? TAFSIR_EDITION.en : TAFSIR_EDITION.ar, number),
     ])
       .then(([arabicData, tafsirData]) => {
         setSurahName(language === "en" ? arabicData.data.englishName : arabicData.data.name);
         const arabicAyahs: any[] = arabicData.data.ayahs;
-        const tafsirAyahs: any[] = tafsirData.data.ayahs;
+
         const merged: TafsirAyah[] = arabicAyahs.map((a, i) => ({
           numberInSurah: a.numberInSurah,
           text: a.text,
-          tafsir: tafsirAyahs[i]?.text ?? "",
+          tafsir: pickTafsir(tafsirData, a.numberInSurah),
         }));
         setAyahs(merged);
         setLoading(false);
@@ -133,7 +133,7 @@ export function TafsirReader() {
 
       {error && (
         <div className="mx-2 p-4 bg-red-50 text-red-600 rounded-xl text-center font-sans text-sm">
-          {tr("تعذّر تحميل التفسير. يرجى المحاولة لاحقاً.")}</div>
+          {tr("تعذّر تحميل التفسير. تأكد من اتصالك بالإنترنت.")}</div>
       )}
 
       {loading && (
