@@ -1,13 +1,21 @@
+import { LANGUAGE_INFO, type AppLanguage } from "./language";
 /** Books shipped inside the app. The others are read online and can be saved for reading without internet. */
 export const BUNDLED_HADITH_BOOKS = ["nawawi", "bukhari", "muslim"];
 const ONLINE_HADITH_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions";
 
-export const isBundledHadithBook = (arabicEdition: string) =>
-  BUNDLED_HADITH_BOOKS.includes(arabicEdition.replace(/^(ara|eng)-/, ""));
+const bookOf = (edition: string) => edition.replace(/^[a-z]{3}-/, "");
+export const isBundledHadithBook = (arabicEdition: string) => BUNDLED_HADITH_BOOKS.includes(bookOf(arabicEdition));
+
+/** Edition of a book in the chosen language; English when the book is not published in that language. */
+export function hadithEditionFor(arabicEdition: string, language: AppLanguage): string {
+  const book = bookOf(arabicEdition);
+  const { prefix, books } = LANGUAGE_INFO[language].hadith;
+  return `${books.includes(book) ? prefix : "eng"}-${book}`;
+}
 
 /** Address of one book in the chosen language: inside the app when bundled, on the internet otherwise. */
-export function hadithBookUrl(arabicEdition: string, language: "ar" | "en"): string {
-  const edition = language === "en" ? arabicEdition.replace(/^ara-/, "eng-") : arabicEdition;
+export function hadithBookUrl(arabicEdition: string, language: AppLanguage): string {
+  const edition = hadithEditionFor(arabicEdition, language);
   return isBundledHadithBook(arabicEdition) ? `/data/hadith/${edition}.json` : `${ONLINE_HADITH_BASE}/${edition}.json`;
 }
 export const isOnlineHadithUrl = (url: string) => !url.startsWith("/");

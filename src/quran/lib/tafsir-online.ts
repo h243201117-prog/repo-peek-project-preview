@@ -6,7 +6,8 @@ export const TAFSIR_EDITION = {
   en: "en-tafisr-ibn-kathir",
   enBrief: "en-tafsir-al-mukhtasar",
 } as const;
-export type TafsirEdition = (typeof TAFSIR_EDITION)[keyof typeof TAFSIR_EDITION];
+/** Edition name on the tafsir source; the per-language ones are listed in LANGUAGE_INFO. */
+export type TafsirEdition = string;
 export type TafsirAyah = { ayah: number; surah: number; text: string };
 
 const surahCache = new Map<string, Promise<TafsirAyah[]>>();
